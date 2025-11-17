@@ -30,18 +30,43 @@ The binary will be created at `dist/tg-summarize`.
 
 ## Usage
 
-Pipe the output of `terragrunt run-all plan -json` directly to `tg-summarize`:
+`tg-summarize` supports both Terraform **plan** and **show** JSON formats and automatically detects which format you're using.
+
+### Recommended: Show Format (Richer Data)
+
+The show format provides more detailed information including before/after values for changed resources:
+
+```bash
+# Generate plan file
+terragrunt run-all plan -out=tfplan
+
+# Generate and summarize show output
+terragrunt run-all show -json tfplan | tg-summarize
+```
+
+Or save the show output to a file:
+
+```bash
+terragrunt run-all show -json tfplan > plan-show.json
+tg-summarize < plan-show.json
+```
+
+### Alternative: Plan Format (Streaming)
+
+The plan format works directly with streaming plan output:
 
 ```bash
 terragrunt run-all plan -json | tg-summarize
 ```
 
-Or save the output to a file first:
+Or save the plan output to a file:
 
 ```bash
 terragrunt run-all plan -json > plan.json
 tg-summarize < plan.json
 ```
+
+**Note:** Both formats work identically from a usage perspective. The tool automatically detects and parses the correct format.
 
 ### Output Modes
 
@@ -137,7 +162,9 @@ Module: eks_cluster
 
 ## Features
 
-- ✅ Parses NDJSON output from Terragrunt run-all plan
+- ✅ **Dual format support**: Automatically detects and parses both plan and show JSON formats
+- ✅ **Plan format**: Parses streaming NDJSON from `terragrunt run-all plan -json`
+- ✅ **Show format**: Parses Terraform show JSON with before/after values for richer summaries
 - ✅ Groups changes by Terragrunt module
 - ✅ Filters out modules with no changes
 - ✅ Colorized terminal output for easy scanning

@@ -61,6 +61,9 @@ type ResourceChange struct {
 	Resource Resource
 	Action   string // create, update, delete, replace
 	Reason   string
+	// Before and After values (populated from show format, nil for plan format)
+	Before map[string]interface{} `json:"before,omitempty"`
+	After  map[string]interface{} `json:"after,omitempty"`
 }
 
 // HasChanges returns true if the module has any changes
