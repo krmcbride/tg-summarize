@@ -111,7 +111,7 @@ test: ## Run tests.
 
 .PHONY: build
 build: ## Build the agent
-	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/main cmd/main.go
+	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/tg-summarize cmd/tg-summarize/main.go
 
 ##@ CI
 
@@ -143,6 +143,6 @@ lint-ci: install-golangci-lint ## Run linters in CI
 	GOFLAGS="" $(GOLANGCI_LINT) run
 
 .PHONY: build-ci
-build-ci: ## Build theC LI 
-	GOFLAGS="" CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/main cmd/main.go
+build-ci: ## Build the CLI
+	GOFLAGS="" CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/tg-summarize cmd/tg-summarize/main.go
 
