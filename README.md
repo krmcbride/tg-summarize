@@ -115,7 +115,7 @@ Overall: +4 ~3 -3
 - **Yellow (±)**: Resources to be replaced
 - **Red (-)**: Resources to be deleted
 - **Blue**: Module names
-- **Gray**: Attribute values and informational text
+- **Cyan**: Attribute values (before/after changes)
 
 ## Features
 

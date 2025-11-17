@@ -345,22 +345,22 @@ func printChangedAttributes(sb *strings.Builder, attrs []AttributeChange, prefix
 
 		if attr.Sensitive {
 			// For sensitive fields, just indicate it changed
-			grayColor := "\033[90m"
+			cyanColor := "\033[36m"
 			reset := "\033[0m"
 			if !useColor {
 				sb.WriteString("(sensitive value changed)")
 			} else {
-				sb.WriteString(grayColor)
+				sb.WriteString(cyanColor)
 				sb.WriteString("(sensitive value changed)")
 				sb.WriteString(reset)
 			}
 		} else {
 			// Show before -> after for non-sensitive fields
-			grayColor := "\033[90m"
+			cyanColor := "\033[36m"
 			reset := "\033[0m"
 
 			if useColor {
-				sb.WriteString(grayColor)
+				sb.WriteString(cyanColor)
 			}
 			sb.WriteString(attr.Before)
 			if useColor {
@@ -370,7 +370,7 @@ func printChangedAttributes(sb *strings.Builder, attrs []AttributeChange, prefix
 			sb.WriteString(" → ")
 
 			if useColor {
-				sb.WriteString(grayColor)
+				sb.WriteString(cyanColor)
 			}
 			sb.WriteString(attr.After)
 			if useColor {
