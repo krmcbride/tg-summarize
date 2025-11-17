@@ -28,7 +28,8 @@ func NewFormatter(opts Options) Formatter {
 	if opts.Verbose {
 		return &VerboseFormatter{NoColor: opts.NoColor}
 	}
-	return &DefaultFormatter{NoColor: opts.NoColor}
+	// Use tree formatter as default
+	return NewTreeFormatter(!opts.NoColor)
 }
 
 // DefaultFormatter shows per-module changes with resource lists
