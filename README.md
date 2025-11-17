@@ -8,6 +8,16 @@ This project was inspired by [tf-summarize](https://github.com/dineshba/tf-summa
 
 ## Installation
 
+### Install to ~/.local/bin
+
+```bash
+git clone https://github.com/krmcbride/tg-summarize.git
+cd tg-summarize
+make install
+```
+
+This will build the binary and install it to `~/.local/bin/tg-summarize`. Make sure `~/.local/bin` is in your `PATH`.
+
 ### Build from source
 
 ```bash
@@ -142,6 +152,16 @@ Module: eks_cluster
 
 ## Development
 
+### Setup
+
+Install development tools (formatters, linters):
+
+```bash
+make tools
+```
+
+### Common Tasks
+
 ```bash
 # Format code
 make fmt
@@ -152,8 +172,20 @@ make lint
 # Run tests
 make test
 
-# Build
+# Build binary
 make build
+
+# Install to ~/.local/bin
+make install
+```
+
+### Individual Development Tools
+
+```bash
+# Install specific tools
+make tool-gofumpt           # Code formatter
+make tool-goimports-reviser # Import formatter
+make tool-golangci-lint     # Linter
 ```
 
 ## License

@@ -37,8 +37,6 @@ GOIMPORTS_REVISER_VERSION = v3.9.1
 GOFUMPT_VERSION = v0.8.0
 GOLANGCI_LINT_VERSION = v2.1.6
 
-GOIMPORTS_REVISER_ARGS = -project-name github.com/krmcbride/tg-summarize
-
 
 .PHONY: all
 all: help
@@ -61,29 +59,29 @@ help: ## Display this help.
 	@awk 'BEGIN {FS = ":.*##"; printf "\nUsage:\n  make \033[36m<target>\033[0m\n"} /^[a-zA-Z_0-9-]+:.*?##/ { printf "  \033[36m%-15s\033[0m %s\n", $$1, $$2 } /^##@/ { printf "\n\033[1m%s\033[0m\n", substr($$0, 5) } ' $(MAKEFILE_LIST)
 
 
-##@ Dependencies
+##@ Development Tools
 
 $(LOCALBIN):
 	mkdir -p $(LOCALBIN)
 
-.PHONY: install-goimports-reviser
-install-goimports-reviser: $(GOIMPORTS_REVISER) ## Install goimports-reviser
+.PHONY: tool-goimports-reviser
+tool-goimports-reviser: $(GOIMPORTS_REVISER) ## Install goimports-reviser development tool
 $(GOIMPORTS_REVISER): $(LOCALBIN)
 	$(call go-install-tool,$(GOIMPORTS_REVISER),github.com/incu6us/goimports-reviser/v3,$(GOIMPORTS_REVISER_VERSION))
- 
-.PHONY: install-gofumpt
-install-gofumpt: $(GOFUMPT) ## Install gofumpt
+
+.PHONY: tool-gofumpt
+tool-gofumpt: $(GOFUMPT) ## Install gofumpt development tool
 $(GOFUMPT): $(LOCALBIN)
 	$(call go-install-tool,$(GOFUMPT),mvdan.cc/gofumpt,$(GOFUMPT_VERSION))
- 
-.PHONY: install-golangci-lint
-install-golangci-lint: $(GOLANGCI_LINT) ## Install golangci-lint
+
+.PHONY: tool-golangci-lint
+tool-golangci-lint: $(GOLANGCI_LINT) ## Install golangci-lint development tool
 $(GOLANGCI_LINT): $(LOCALBIN)
 	$(call go-install-tool,$(GOLANGCI_LINT),github.com/golangci/golangci-lint/v2/cmd/golangci-lint,$(GOLANGCI_LINT_VERSION))
- 
-.PHONY: install-tools
-install-tools: install-goimports-reviser install-gofumpt install-golangci-lint
- 
+
+.PHONY: tools
+tools: tool-goimports-reviser tool-gofumpt tool-golangci-lint ## Install all development tools
+
 
 ##@ Development
 
@@ -91,15 +89,15 @@ install-tools: install-goimports-reviser install-gofumpt install-golangci-lint
 fmt: gofumpt goimports-reviser ## Format code
 
 .PHONY: gofumpt
-gofumpt: install-gofumpt ## Format code with gofumpt (strict formatting)
+gofumpt: tool-gofumpt ## Format code with gofumpt (strict formatting)
 	$(GOFUMPT) -w ./cmd ./internal
 
 .PHONY: goimports-reviser
-goimports-reviser: install-goimports-reviser ## Format code and fix imports.
+goimports-reviser: tool-goimports-reviser ## Format code and fix imports.
 	$(GOIMPORTS_REVISER) $(GOIMPORTS_REVISER_ARGS) -recursive ./cmd ./internal
 
 .PHONY: lint
-lint: install-golangci-lint ## Run golangci-lint against code.
+lint: tool-golangci-lint ## Run golangci-lint against code.
 	$(GOLANGCI_LINT) run
 
 .PHONY: test
@@ -110,8 +108,21 @@ test: ## Run tests.
 ##@ Build
 
 .PHONY: build
-build: ## Build the agent
+build: ## Build the CLI binary
 	CGO_ENABLED=0 GOOS=$(GOOS) GOARCH=$(GOARCH) go build -o dist/tg-summarize cmd/tg-summarize/main.go
+
+.PHONY: install
+install: build ## Install tg-summarize to ~/.local/bin
+	@if [ -d "$$HOME/.local/bin" ]; then \
+		echo "Installing tg-summarize to ~/.local/bin"; \
+		cp dist/tg-summarize $$HOME/.local/bin/tg-summarize; \
+		chmod +x $$HOME/.local/bin/tg-summarize; \
+		echo "Installed successfully! Make sure ~/.local/bin is in your PATH"; \
+	else \
+		echo "Error: ~/.local/bin does not exist"; \
+		echo "Create it with: mkdir -p ~/.local/bin"; \
+		exit 1; \
+	fi
 
 ##@ CI
 
@@ -121,7 +132,7 @@ test-ci: ## Run tests in CI
 	GOFLAGS="" go tool cover -func=coverage.out
 
 .PHONY: format-ci
-format-ci: install-gofumpt install-goimports-reviser ## Check code formatting in CI
+format-ci: tool-gofumpt tool-goimports-reviser ## Check code formatting in CI
 	@echo "Checking gofumpt..."
 	@FILES=$$($(GOFUMPT) -l ./cmd ./internal); \
 	if [ -n "$$FILES" ]; then \
@@ -139,7 +150,7 @@ format-ci: install-gofumpt install-goimports-reviser ## Check code formatting in
 	@echo "All files are properly formatted!"
 
 .PHONY: lint-ci
-lint-ci: install-golangci-lint ## Run linters in CI
+lint-ci: tool-golangci-lint ## Run linters in CI
 	GOFLAGS="" $(GOLANGCI_LINT) run
 
 .PHONY: build-ci
