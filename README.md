@@ -1,10 +1,10 @@
 # tg-summarize
 
-A simple CLI tool to parse and summarize multiline JSON output from Terragrunt's `run-all plan` command.
+A CLI tool to parse and summarize Terraform show JSON output from Terragrunt's `run-all` command, with detailed attribute-level change tracking.
 
 ## Motivation
 
-This project was inspired by [tf-summarize](https://github.com/dineshba/tf-summarize), which doesn't have proper multi-module Terragrunt support. `tg-summarize` provides a clean, colorized terminal output showing which modules would change infrastructure when running `terragrunt run-all plan`.
+This project was inspired by [tf-summarize](https://github.com/dineshba/tf-summarize), which doesn't have proper multi-module Terragrunt support. `tg-summarize` provides a clean, colorized tree view showing which modules and specific attributes would change when applying your infrastructure.
 
 ## Installation
 
@@ -30,11 +30,7 @@ The binary will be created at `dist/tg-summarize`.
 
 ## Usage
 
-`tg-summarize` supports both Terraform **plan** and **show** JSON formats and automatically detects which format you're using.
-
-### Recommended: Show Format (Richer Data)
-
-The show format provides more detailed information including before/after values for changed resources:
+`tg-summarize` parses Terraform **show** JSON format with detailed before/after attribute tracking:
 
 ```bash
 # Generate plan file
@@ -51,56 +47,43 @@ terragrunt run-all show -json tfplan > plan-show.json
 tg-summarize < plan-show.json
 ```
 
-### Alternative: Plan Format (Streaming)
-
-The plan format works directly with streaming plan output:
-
-```bash
-terragrunt run-all plan -json | tg-summarize
-```
-
-Or save the plan output to a file:
-
-```bash
-terragrunt run-all plan -json > plan.json
-tg-summarize < plan.json
-```
-
-**Note:** Both formats work identically from a usage perspective. The tool automatically detects and parses the correct format.
-
 ### Output Modes
 
-**Default mode**: Shows per-module changes with resource lists
+**Default mode**: Tree view with attribute-level changes
 
 ```bash
-terragrunt run-all plan -json | tg-summarize
+terragrunt run-all show -json tfplan | tg-summarize
 ```
 
 Example output:
 ```
-Module: eks_cluster
-  Changes: +1 ~1 -1
-  Resources:
-    ~ module.eks_cluster.aws_eks_cluster.eks
-    ± module.eks_cluster.null_resource.wait_for_api
+Terragrunt Plan
+════════════════════════════════════════════════════════════
 
-Module: managed_node_groups
-  Changes: +2 ~1 -2
-  Resources:
-    + aws_launch_template.template["system-ng-alice"]
-    - aws_launch_template.template["system-ng-bob"]
-    + module.managed_node_groups.aws_eks_node_group.eks_worker["system-ng-alice"]
-    - module.managed_node_groups.aws_eks_node_group.eks_worker["system-ng-bob"]
-    ~ module.ebs_csi_driver.aws_iam_role.ebs_csi_driver[0]
+eks_cluster (+1 ~1 -1)
+└─ module
+   └─ eks_cluster
+      ├─ aws_eks_cluster
+      │  └─ eks ~
+      │     Changed attributes:
+      │       • version: 1.32 → 1.33
+      └─ null_resource
+         └─ wait_for_api ±
 
-────────────────────────────────────────────────────────────
-Total: 2 modules with changes +3 ~2 -3
+helm_release (+0 ~1 -0)
+└─ helm_release
+   └─ karpenter ~
+      Changed attributes:
+        • repository_password: (sensitive value changed)
+
+════════════════════════════════════════════════════════════
+Summary: 4 modules with changes, +4 ~3 -3
 ```
 
 **Summary mode**: High-level statistics only
 
 ```bash
-terragrunt run-all plan -json | tg-summarize --summary
+terragrunt run-all show -json tfplan | tg-summarize --summary
 ```
 
 Example output:
@@ -119,36 +102,9 @@ Total changes:
 Overall: +4 ~3 -3
 ```
 
-**Verbose mode**: Detailed information including resource types and reasons
-
-```bash
-terragrunt run-all plan -json | tg-summarize --verbose
-```
-
-Example output:
-```
-Terragrunt Plan Details
-════════════════════════════════════════════════════════════
-
-Module: eks_cluster
-  Change summary: +1 ~1 -1
-  Total resources affected: 2
-
-  Resources to update:
-    • module.eks_cluster.aws_eks_cluster.eks
-      Type: aws_eks_cluster
-
-  Resources to replace:
-    • module.eks_cluster.null_resource.wait_for_api
-      Type: null_resource
-      Reason: cannot_update
-...
-```
-
 ### Options
 
 - `--summary`: Show only high-level summary statistics
-- `--verbose`: Show detailed information including resource types and reasons
 - `--no-color`: Disable colored output
 - `--version`: Show version information
 
@@ -156,19 +112,21 @@ Module: eks_cluster
 
 - **Green (+)**: Resources to be added
 - **Yellow (~)**: Resources to be changed/updated
+- **Yellow (±)**: Resources to be replaced
 - **Red (-)**: Resources to be deleted
 - **Blue**: Module names
-- **Gray**: Informational text
+- **Gray**: Attribute values and informational text
 
 ## Features
 
-- ✅ **Dual format support**: Automatically detects and parses both plan and show JSON formats
-- ✅ **Plan format**: Parses streaming NDJSON from `terragrunt run-all plan -json`
-- ✅ **Show format**: Parses Terraform show JSON with before/after values for richer summaries
-- ✅ Groups changes by Terragrunt module
+- ✅ **Attribute-level change tracking**: Shows exactly what changed (e.g., `version: 1.32 → 1.33`)
+- ✅ **Sensitive field detection**: Automatically masks passwords, secrets, tokens, and keys
+- ✅ **Tree view**: Clean hierarchical display of resource addresses
+- ✅ **Smart module naming**: Extracts the most prominent module name from each plan
+- ✅ **Multi-module support**: Handles Terragrunt run-all output with multiple modules
 - ✅ Filters out modules with no changes
 - ✅ Colorized terminal output for easy scanning
-- ✅ Multiple output modes (default, summary, verbose)
+- ✅ Multiple output modes (tree, summary)
 - ✅ Reads from stdin for easy piping
 - ✅ Filters out data source "read" operations (not actual infrastructure changes)
 

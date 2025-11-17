@@ -16,7 +16,6 @@ type Formatter interface {
 // Options holds formatting options
 type Options struct {
 	NoColor bool
-	Verbose bool
 	Summary bool
 }
 
@@ -24,9 +23,6 @@ type Options struct {
 func NewFormatter(opts Options) Formatter {
 	if opts.Summary {
 		return &SummaryFormatter{NoColor: opts.NoColor}
-	}
-	if opts.Verbose {
-		return &VerboseFormatter{NoColor: opts.NoColor}
 	}
 	// Use tree formatter as default
 	return NewTreeFormatter(!opts.NoColor)

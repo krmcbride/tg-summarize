@@ -18,7 +18,7 @@ type AttributeChange struct {
 // TreeNode represents a node in the resource address tree
 type TreeNode struct {
 	Name         string
-	Action       string            // create, update, delete, replace (only for leaf nodes)
+	Action       string // create, update, delete, replace (only for leaf nodes)
 	Children     []*TreeNode
 	IsLeaf       bool
 	ChangedAttrs []AttributeChange // Only populated for update/replace actions
