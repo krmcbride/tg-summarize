@@ -110,22 +110,27 @@ Overall: +4 ~3 -3
 
 ## Color Scheme
 
-- **Green (+)**: Resources to be added
+- **Green (+)**: Resources/values being added
 - **Yellow (~)**: Resources to be changed/updated
 - **Yellow (±)**: Resources to be replaced
-- **Red (-)**: Resources to be deleted
+- **Red (-)**: Resources/values being removed
 - **Blue**: Module names
-- **Cyan**: Attribute values (before/after changes)
+- **Cyan**: Attribute paths and structural information
+- **Red → Green**: Before/after value changes (old value in red, new value in green)
 
 ## Features
 
 - ✅ **Attribute-level change tracking**: Shows exactly what changed (e.g., `version: 1.32 → 1.33`)
+- ✅ **Intelligent JSON diff**: Automatically parses and compares complex JSON values (policies, configurations)
+  - Structured diffs showing exact paths to changes (e.g., `Statement[2].Principal.AWS`)
+  - Array comparison with positional matching for modified objects
+  - Shows added/removed items in arrays with clear labeling
 - ✅ **Sensitive field detection**: Automatically masks passwords, secrets, tokens, and keys
 - ✅ **Tree view**: Clean hierarchical display of resource addresses
 - ✅ **Smart module naming**: Extracts the most prominent module name from each plan
 - ✅ **Multi-module support**: Handles Terragrunt run-all output with multiple modules
 - ✅ Filters out modules with no changes
-- ✅ Colorized terminal output for easy scanning
+- ✅ Colorized terminal output for easy scanning (red/green diff style)
 - ✅ Multiple output modes (tree, summary)
 - ✅ Reads from stdin for easy piping
 - ✅ Filters out data source "read" operations (not actual infrastructure changes)
